@@ -10,6 +10,8 @@ try {
       fpsState: () => inv('fps:state'), fpsDownload: () => inv('fps:download'), fpsPermission: () => inv('fps:permiso'),
       fpsTest: ms => inv('fps:test', ms), fpsFolder: () => inv('fps:carpeta'),
       screenList: () => inv('pantalla:lista'), screenSet: (w, h, hz) => inv('pantalla:cambiar', w, h, hz),
+      launchPw: (id, pw) => inv('launch', id, pw),                                   // lanzar un programa con su contraseña (si la tiene)
+      gamePw: (id, cur, nw) => inv('game:pw', id, cur, nw), gameFrame: (id, mode) => inv('game:frame', id, mode),   // contraseña de un programa · logo con/sin marco
       screenKeep: () => inv('pantalla:mantener'), screenRevert: () => inv('pantalla:revertir'), screenDirect: (w, h, hz) => inv('pantalla:directa', w, h, hz),
       deskClose: () => inv('desktop:close'), deskState: () => inv('desktop:state'),   // cerrar el escritorio de Windows (como si nunca se hubiera abierto)
       btOpen: (kind, pw) => inv('bt:open', kind, pw),                                // Bluetooth sin salir a Windows: 'settings' | 'pair'

@@ -13,7 +13,7 @@
 const Look = (() => {
   let C = {};                                                   // lo que da app.js (ui, setUI, valid, sum, idle, menús…)
   const esc = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
-  const KEYS = ['theme', 'bg', 'bar', 'top', 'font', 'play', 'tile', 'dock', 'emberY', 'emberHue', 'emberSat', 'cosmosY', 'tabText', 'webText',
+  const KEYS = ['theme', 'bg', 'bar', 'top', 'font', 'play', 'tile', 'dock', 'emberY', 'emberHue', 'emberSat', 'cosmosY', 'rowY', 'logoFrame', 'tabText', 'webText',
     'menuSnd', 'intro', 'introBg', 'introText', 'introSndSrc', 'pswBg'];
   const MINS = [0, 5, 15, 30, 60, 180, 1440];                   // «Cambiar cada…» (minutos; 0 = nunca solo)
   const minTxt = m => !m ? 'Nunca' : m < 60 ? m + ' min' : m === 60 ? '1 hora' : m < 1440 ? m / 60 + ' horas' : 'Cada día';
@@ -21,7 +21,7 @@ const Look = (() => {
   let warnAt = 0;                                               // última vez que se avisó de «cambios sin guardar»
 
   const car = () => C.ui().carousel || { boot: true, mins: 0, random: false, idx: -1, at: 0, items: [] };
-  const snap = () => { const u = C.ui(), o = {}; for (const k of KEYS) if (u[k] !== undefined) o[k] = u[k]; return o; };
+  const snap = () => { const u = C.ui(), o = {}; for (const k of KEYS) if (u[k] !== undefined) o[k] = k === 'rowY' ? { ...u.rowY } : u[k]; return o; };   // rowY: una altura por estilo (objeto)
   const sig = l => JSON.stringify(KEYS.map(k => (l && l[k] !== undefined ? l[k] : null)));
   const norm = l => sig(C.valid({ ...snap(), ...l }));          // se compara lo que de verdad se aplicaría (si el aspecto nombra algo eliminado, ya se sustituyó)
   const curIdx = () => {                                        // posición del aspecto guardado que es igual al de ahora (−1: el de ahora no está guardado)
@@ -53,6 +53,7 @@ const Look = (() => {
     const look = C.valid({ ...snap(), ...it.look });             // lo que ya no exista o esté eliminado se sustituye por lo normal
     if (o.fade) await fade(1, 200);
     await C.setUI({ ...look, carousel: { ...c, idx: i, at: Date.now() } });
+    if (C.refit) { C.refit(); try { document.fonts.ready.then(() => C.refit()); } catch {} }   // otra letra puede tardar en cargar: se recoloca el nombre y el botón cuando llega
     if (o.fade) fade(0, 480);
     if (!o.quiet) C.toast(`Aspecto ${i + 1}/${c.items.length} · ${it.name}`);
     return true;

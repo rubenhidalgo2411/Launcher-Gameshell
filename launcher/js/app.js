@@ -234,7 +234,7 @@ function applyBg(id) {
 function applyUI() {
   document.title = UI.name; $('#av').textContent = [...UI.name][0] || 'G';
   Sound.enable(UI.sounds); Sound.introEnable(UI.introSnd); Sound.volume(UI.vol); Sound.menuVolume(UI.menuVol); Sound.use(UI.menuSnd === 'auto' ? '' : UI.menuSnd);
-  refreshF(); curBg = UI.bg || ''; tileS = UI.tile || 1; applyTheme(UI.theme); applyBg(UI.bg); applyBars();
+  refreshF(); curBg = UI.bg || ''; tileS = UI.tile || 1; document.body.dataset.lf = UI.logoFrame || 'auto'; /* logos con marco / sin marco (css/mejoras.css) */ applyTheme(UI.theme); applyBg(UI.bg); applyBars();
   Mej.tab.restore(); applyPlay();                // tipo de letra, ampliación con el ratón y Brasas (altura y color)
   applyTabs(); if (items.length) show();
 }
@@ -254,7 +254,8 @@ function placePlay() {
   const b = document.body; if (!b.classList.contains('pplay')) return;
   const t = $('#title'), s = $('#sub'), has = !!s.textContent.trim(), a = has ? s : t, r = a.getBoundingClientRect(), u = innerHeight / 1080;
   const left = /^(left|start)$/.test(getComputedStyle(t).textAlign), y = (has ? r.bottom : r.bottom + 4 * u) + 22 * u;
-  b.style.setProperty('--ppx', (left ? r.left : r.left + r.width / 2) + 'px'); b.style.setProperty('--ppt', left ? '0%' : '-50%'); b.style.setProperty('--ppy', y + 'px');
+  const dkx = parseFloat(document.documentElement.style.getPropertyValue('--dkx')) || 0;   // el título ya va desplazado por la ampliación; la píldora lo suma por su cuenta (css)
+  b.style.setProperty('--ppx', ((left ? r.left : r.left + r.width / 2) - dkx) + 'px'); b.style.setProperty('--ppt', left ? '0%' : '-50%'); b.style.setProperty('--ppy', y + 'px');
 }
 // «Juegos» y «Web» de arriba a la izquierda: se pueden cambiar por otra palabra o dejar vacíos (Apariencia → Texto de arriba a la izquierda)
 function applyTabs() {
@@ -341,7 +342,7 @@ async function refresh() {
   // <u class="ba|bh"> son las etiquetas «Arranca solo» / «Oculta» de los estilos de «actualizacion» (los demás las dibujan con ::before/::after)
   const row = $('#row');
   row.innerHTML = items.map((it, i) =>
-    `<div class="t${it.cover ? ' cv' : ''}${it.t === 'sub' ? ' fd' : ''}" style="--k:${it.k}" data-i="${i}" data-n="${esc(it.name)}"${it.auto ? ' data-a' : ''}${it.hidden ? ' data-h' : ''}>${tileInner(it)}<u class="ba">Arranca solo</u><u class="bh">Oculta</u></div>`).join('');
+    `<div class="t${it.cover ? ' cv' : ''}${it.t === 'sub' ? ' fd' : ''}" style="--k:${it.k}" data-i="${i}" data-n="${esc(it.name)}"${it.auto ? ' data-a' : ''}${it.hidden ? ' data-h' : ''}${it.icon ? ' data-ic' : ''}${it.frame === 'on' || it.frame === 'off' ? ` data-fr="${it.frame}"` : ''}${it.lock ? ' data-lk' : ''}>${tileInner(it)}<u class="ba">Arranca solo</u><u class="bh">Oculta</u><u class="lk"></u></div>`).join('');
   [...row.children].forEach((e, i) => { items[i].el = e; });   // cada icono sabe cuál es su elemento: así, al reordenarlos, se deslizan en vez de reaparecer
   Mej.dock.reset();                                            // el foco del ratón se calculó con la lista anterior
   show();
@@ -368,6 +369,9 @@ function layout() {
     ax = an[0] === 'l' ? c.cx - h : c.cx; ay = an[1] === 'b' ? c.cy + h : an[1] === 't' ? c.cy - h : c.cy;
     for (const c of G) { c.cx = ax + (c.cx - ax) * S; c.cy = ay + (c.cy - ay) * S; c.k *= S; }
   }
+  const ry = Mej.rowOf(theme);                  // altura extra de los iconos de este estilo (Apariencia → Altura): % del alto de pantalla, + = más arriba
+  if (ry) { const dy = -ry / 100 * innerHeight; for (const c of G) c.cy += dy; }
+  const sx0 = G[sel] ? G[sel].cx : 0;           // dónde está el seleccionado sin la ampliación
   Mej.dock.apply(G, b);                         // ampliación al pasar el ratón (Apariencia → Ampliación)
   const fi = focusIdx();
   for (let i = 0; i < els.length; i++) {
@@ -379,7 +383,9 @@ function layout() {
     e.classList.toggle('s', i === fi);                           // el aro de foco: en el icono seleccionado o, con el ratón encima de la fila, en el que tiene debajo
   }
   const tn = t.tn ? t.tn(S, u) : [0, 0];   // el nombre que PS5 pone junto al icono grande se mueve con él
-  document.documentElement.style.setProperty('--tnx', tn[0] + 'px'); document.documentElement.style.setProperty('--tny', tn[1] + 'px');
+  const rs = document.documentElement.style, dkx = G[sel] ? G[sel].cx - sx0 : 0;   // la ampliación abre la fila alrededor del puntero y mueve también al seleccionado: el nombre y el botón lo acompañan
+  rs.setProperty('--tnx', tn[0] + 'px'); rs.setProperty('--tny', tn[1] + 'px');
+  rs.setProperty('--ry', (-ry) + 'vh'); rs.setProperty('--dkx', (Math.round(dkx * 10) / 10) + 'px');   // (css/mejoras.css los aplica al nombre, la frase y el botón)
 }
 // Fondo grande del PS5 de «actualizado» y cartel del PS5 de «actualizacion». Con pulsaciones seguidas NUNCA se reinicia una animación a medias (eso era el «retroceso» que se veía
 // al dar dos veces seguidas a un lado): cada cambio pone una capa nueva que se funde por encima de la anterior, y si la selección sigue moviéndose se espera a que se asiente.
@@ -470,10 +476,40 @@ async function openItem(it) {
   if (it.t === 'add') { await guarded('Contraseña para añadir juegos', p => api.add(p, it.parent))(); return refresh(); }   // it.parent: la subconsola abierta (si no, al inicio)
   if (it.t === 'sub') return Sub.open(it.id);
   if (it.t === 'newsub') return newSub(true);
+  let pw = '';
+  if (it.lock) {                                          // un programa con contraseña (Opciones del programa → Contraseña): se pide ANTES de abrir nada
+    pw = await ask(`Contraseña de «${it.name || it.orig || 'este programa'}»`, { pw: true }); if (pw === null) return;
+  }
   $('#ld b').textContent = it.name || it.orig || ''; $('#ld').classList.add('on');
-  setTimeout(() => $('#ld').classList.remove('on'), 9000);
-  gameOn = true; api.launch(it.id);
+  const ldT = setTimeout(() => $('#ld').classList.remove('on'), 9000);
+  gameOn = true;
+  const r = await (window.gsx && gsx.launchPw ? gsx.launchPw(it.id, pw) : api.launch(it.id)).catch(() => null);
+  if (r && r.needPw) { clearTimeout(ldT); gameOn = false; $('#ld').classList.remove('on'); toast('Contraseña incorrecta'); Sound.ui('err'); }   // lo comprueba main, no solo esta pantalla
 }
+
+// Contraseña propia de un programa (Opciones del programa → Contraseña): se pide al abrirlo y no se abre solo al iniciar. La del launcher, si hay, también vale como llave maestra.
+function gamePwMenu(id, at = 0) {
+  const cur = () => LIB.find(x => x.id === id); let it = cur(); if (!it) return;
+  const nm = it.name || it.orig || 'el programa', back = () => opts(cur() || it, 'gpw');
+  const done = async (r, okMsg) => { if (r && r.bad) { toast('Contraseña incorrecta'); Sound.ui('err'); } else { toast(okMsg); Sound.ui('ok'); } await refresh(); gamePwMenu(id); };
+  const set = async () => {
+    let old = '';
+    if (cur().lock) { old = await ask(`Contraseña actual de «${nm}»`, { pw: true }); if (old === null) return gamePwMenu(id); }
+    const n = await ask(cur().lock ? 'Nueva contraseña' : `Elige una contraseña para «${nm}»`, { pw: true }); if (n === null || !n) return gamePwMenu(id);
+    if ((await ask('Repite la contraseña', { pw: true })) !== n) { toast('No coinciden'); Sound.ui('err'); return gamePwMenu(id); }
+    done(await gsx.gamePw(id, old, n).catch(() => null), cur().lock ? 'Contraseña cambiada' : 'Contraseña puesta · se pedirá al abrirlo');
+  };
+  const clear = async () => {
+    const old = await ask(`Contraseña de «${nm}» para quitarla`, { pw: true }); if (old === null) return gamePwMenu(id);
+    done(await gsx.gamePw(id, old, '').catch(() => null), 'Contraseña quitada');
+  };
+  const L = [[it.lock ? 'Cambiar la contraseña…' : 'Poner contraseña…', set, '', null, 'set']];
+  if (it.lock) L.push(['Quitar la contraseña…', clear, '', null, 'clear']);
+  L.push(['Volver', back, '', null, 'back']);
+  openMenu('Contraseña de «' + nm + '»', L, at, { back, help: 'Se pide al abrirlo (también desde las subconsolas) · no se abre solo al iniciar · la contraseña del launcher, si la hay, también vale' });
+}
+// logo del icono con marco / sin marco: «según el estilo» (lo que haga el estilo), «con marco» o «sin marco»; por programa (Opciones) o para todos (Apariencia → Logos)
+const FRAMES = ['auto', 'on', 'off'], frameName = m => m === 'on' ? 'Con marco' : m === 'off' ? 'Sin marco' : 'Según el estilo';
 
 // «Crear subconsola»: una carpeta donde agrupar juegos. go = abrirla al crearla (para empezar a meter juegos); devuelve su id (o null si se cancela)
 async function newSub(go) {
@@ -521,7 +557,8 @@ function opts(it, i0 = 0) {
     L.push(['Quitar subconsola<small>los juegos vuelven al inicio</small>', () => askRemoveSub(it)]);
   }
   if (it.t === 'game') {
-    L.push([it.auto ? 'Dejar de abrirlo al iniciar' : 'Abrirlo solo al iniciar el launcher', async () => {
+    L.push([it.auto ? 'Dejar de abrirlo al iniciar' : 'Abrirlo solo al iniciar el launcher' + (it.lock ? '<small>no, tiene contraseña</small>' : ''), async () => {
+      if (it.lock && !it.auto) { toast('Con contraseña no puede abrirse solo: nadie la escribiría'); Sound.ui('err'); return; }
       await api.auto(it.id, !it.auto); toast(it.auto ? 'Ya no se abrirá solo' : 'Se abrirá solo al iniciar el launcher'); await refresh(); }]);
     L.push(['Mover de sitio<small>←/→ para colocarlo</small>', () => Sub.grab(it)]);   // reordenar los programas (también con T / □)
     L.push([`Mover a una subconsola…<small>${it.parent ? 'ahora en «' + esc((LIB.find(x => x.id === it.parent) || {}).name || '') + '»' : 'carpetas de juegos'}</small>`, () => moveToMenu(it)]);
@@ -534,6 +571,10 @@ function opts(it, i0 = 0) {
       const r = await api.icon(it.id);
       if (r === true) { toast('Logo cambiado'); await refresh(); } else if (r) toast(r === 'grande' ? 'Esa imagen pesa demasiado' : 'No se pudo cambiar el logo'); }]);
     if (it.cover) L.push(['Quitar logo personalizado', async () => { await api.iconOff(it.id); toast('Logo original restaurado'); await refresh(); }]);
+    // cómo se ve su logo: según el estilo, con marco o sin marco (←/→ o Intro cambian entre las tres) · y su contraseña propia
+    const cyc = dl => async () => { const m = FRAMES[(FRAMES.indexOf(it.frame || 'auto') + (dl || 1) + 3) % 3]; await gsx.gameFrame(it.id, m).catch(() => {}); await refresh(); opts(LIB.find(x => x.id === it.id) || it, 'frame'); };
+    L.push([`Logo del icono<small>‹ ${frameName(it.frame || 'auto')} ›</small>`, cyc(1), '', dl => cyc(dl)(), 'frame']);
+    L.push([`Contraseña del programa<small>${it.lock ? 'protegido' : 'sin contraseña'}</small>`, () => gamePwMenu(it.id), 'sub', null, 'gpw']);
     if (pmode) L.push([it.hidden ? 'Mostrar en el launcher' : 'Ocultar del launcher', async () => {
       await api.hide(it.id, !it.hidden); toast(it.hidden ? 'Ahora se muestra en el launcher' : 'Oculta del launcher'); await refresh(); }]);
     L.push(['Quitar de la lista', async () => { await api.remove(it.id); if (mode !== 'sub') sel = Math.max(0, sel - 1); await refresh(); }]);
@@ -692,6 +733,7 @@ function restoreMenu(pj, at = 0) {
 
 function appearance(at = 'theme', pj = 0) {
   const back = () => opts(curItem(), pj), nh = hiddenCount(), th = THEMES[UI.theme] || {}, cit = curItem(), cg = cit && cit.t === 'game' ? cit : null;
+  const cyL = dl => async () => { const m = FRAMES[(FRAMES.indexOf(UI.logoFrame || 'auto') + (dl || 1) + 3) % 3]; await setUI({ logoFrame: m }); appearance('logo', pj); };
   const L = [
     [`Estilo<small>${esc(themeName(UI.theme))}</small>`, () => openTray('theme', pj), 'sub', null, 'theme'],
     // la foto grande de la derecha solo existe en los estilos PS5: la fila sale al elegir uno de ellos (es la del programa que tenías marcado)
@@ -703,10 +745,10 @@ function appearance(at = 'theme', pj = 0) {
     [`Tipo de letra<small>${esc(Mej.tab.label.font())}</small>`, () => openTray('font', pj), 'sub', null, 'font'],
     [`Intro para jugar<small>${esc(Mej.tab.label.play())}</small>`, () => openTray('play', pj), 'sub', null, 'play'],
     [`Tamaño de iconos<small>${Math.round((UI.tile || 1) * 100)} %</small>`, () => openTray('tile', pj), 'sub', null, 'tile'],
+    [`Altura de los iconos<small>${esc(Mej.tab.label.rowy())}</small>`, () => openTray('rowy', pj), 'sub', null, 'rowy'],
+    [`Logos de los iconos<small>‹ ${frameName(UI.logoFrame || 'auto')} ›</small>`, cyL(1), '', dl => cyL(dl)(), 'logo'],   // con marco / sin marco para TODOS los logos (cada programa puede tener el suyo en Opciones)
     [`Ampliación al pasar el ratón<small>${esc(Mej.tab.label.dock())}</small>`, () => openTray('dock', pj), 'sub', null, 'dock'],
     ...(emberOn() ? [[`Brasas · color<small>${esc(Mej.tab.label.emberc())}</small>`, () => openTray('emberc', pj), 'sub', null, 'emberc']] : []),
-    ...(emberTh() ? [[`Brasas · altura de los iconos<small>${esc(Mej.tab.label.embery())}</small>`, () => openTray('embery', pj), 'sub', null, 'embery']] : []),
-    ...(cosmosTh() ? [[`Cosmos · altura de los iconos<small>${esc(Mej.tab.label.cosmosy())}</small>`, () => openTray('cosmosy', pj), 'sub', null, 'cosmosy']] : []),
     [`Texto de arriba a la izquierda<small>${esc(UI.tabText ? '«' + UI.tabText + '»' : 'Sin texto')}</small>`, () => tabsMenu(pj), 'sub', null, 'tabs'],
     [`Intro<small>${esc(introLabel())}</small>`, () => pickIntro(UI.intro, pj), 'sub', null, 'intro'],
     [`Precarga Post Intro<small>${esc(UI.psWait ? 'Sí · ' + pswName() : 'No')}</small>`, () => precarga('on', pj), 'sub', null, 'ps'],
@@ -799,11 +841,9 @@ function tabsMenu(pj, at = 0) {
 // Intro elige, Esc cancela (vuelve a lo que había), ↑/↓ cambia de apartado sin salir y Supr/△ elimina la tarjeta (estilos y fondos).
 // [clave, nombre del apartado, fila de Apariencia a la que se vuelve]. «Brasas · color» sale con el estilo o el fondo Brasas; «Brasas · altura» solo con el estilo (es el que coloca los iconos).
 const TABS = [['theme', 'Estilo', 'theme'], ['bg', 'Fondo', 'bg'], ['bar', 'Barra inferior', 'bar'], ['top', 'Barra superior', 'top'], ['font', 'Tipo de letra', 'font'], ['play', 'Intro para jugar', 'play'],
-  ['tile', 'Tamaño de iconos', 'tile'], ['dock', 'Ampliación', 'dock'], ['emberc', 'Brasas · color', 'emberc'], ['embery', 'Brasas · altura', 'embery'], ['cosmosy', 'Cosmos · altura', 'cosmosy']];
+  ['tile', 'Tamaño de iconos', 'tile'], ['dock', 'Ampliación', 'dock'], ['rowy', 'Altura', 'rowy'], ['emberc', 'Brasas · color', 'emberc']];
 const emberOn = () => UI.theme === 'ember' || fxIdFor(UI.bg, UI.theme) === 'ember';
-const emberTh = () => UI.theme === 'ember' || UI.theme === 'ember-accordion';   // los estilos que colocan los iconos a la altura de Brasas
-const cosmosTh = () => UI.theme === 'cosmos';
-const tabsNow = () => TABS.filter(([k]) => k === 'emberc' ? emberOn() || (tray && tray.tab === k) : k === 'embery' ? emberTh() || (tray && tray.tab === k) : k === 'cosmosy' ? cosmosTh() || (tray && tray.tab === k) : true);
+const tabsNow = () => TABS.filter(([k]) => k === 'emberc' ? emberOn() || (tray && tray.tab === k) : true);
 const DELETABLE = ['theme', 'bg', 'bar', 'top', 'font'];   // apartados con tarjetas que se pueden eliminar
 const TILES = [50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160];
 const shownFx = () => Object.keys(FX).filter(id => id !== 'b-classic' && (!hid('bg', FX_ID + id) || FX_ID + id === UI.bg));
@@ -884,7 +924,7 @@ async function trayPick() {
     return openTray('font', r.pj);
   }
   playPrev = null;
-  await setUI(['font', 'play', 'dock', 'emberc', 'embery', 'cosmosy'].includes(t.tab) ? Mej.tab.patch(t.tab, c) : { [t.tab]: t.tab === 'tile' ? +c.id / 100 : c.id });
+  await setUI(['font', 'play', 'dock', 'emberc', 'rowy'].includes(t.tab) ? Mej.tab.patch(t.tab, c) : { [t.tab]: t.tab === 'tile' ? +c.id / 100 : c.id });
   const r = trayClose(false);
   toast(TABS.find(x => x[0] === r.tab)[1] + ': ' + c.name);
   appearance(r.line, r.pj);
@@ -1308,7 +1348,7 @@ addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
   secret(e);
   // Ctrl+← / Ctrl+→: aspecto anterior / siguiente del carrusel (Apariencia → Carrusel de aspectos). Solo con el launcher a la vista y sin nada abierto
-  if (e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && homeIdle()) { e.preventDefault(); if (!e.repeat) Look.step(e.key === 'ArrowRight' ? 1 : -1, true); return; }
+  if (e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && homeIdle()) { e.preventDefault(); if (Mej.dock.leave()) refocus(); if (!e.repeat) Look.step(e.key === 'ArrowRight' ? 1 : -1, true); return; }
   // letras M y S: los dos ajustes rápidos de resolución (Moonlight y 2160p). También valen dentro del menú de resolución
   if (!e.ctrlKey && !e.altKey && !e.metaKey && !e.repeat && /^[msMS]$/.test(e.key)) {
     if (menu && menu.o.onKey) { e.preventDefault(); return menu.o.onKey(e.key); }
@@ -1390,13 +1430,14 @@ function lookValid(l) {
   if (o.menuSnd !== 'auto' && !FLAVORS[o.menuSnd]) o.menuSnd = 'auto';
   if (o.introSndSrc !== 'auto' && !ISRC[o.introSndSrc]) o.introSndSrc = 'auto';
   if (o.play !== 'auto' && !Mej.PLAYS[o.play]) o.play = 'auto';
+  if (o.logoFrame !== undefined && !FRAMES.includes(o.logoFrame)) o.logoFrame = 'auto';
   return o;
 }
 const lookSum = l => `${themeName(l.theme)} · ${bgName(l.bg)}${INTROS[l.intro] && l.intro !== 'none' ? ' · ' + INTROS[l.intro][0] : ''}`;   // «Cosmos · Nebulosa · Intro»
 
 // mejoras.js (tipos de letra, ampliación tipo Dock, Brasas, FPS y resolución) recibe aquí lo que necesita de este archivo
 Mej.init({
-  ui: () => UI, hid, theme: () => theme, Sound, setUI: p => setUI(p), toast: t => toast(t), openMenu: (...a) => openMenu(...a), closeMenu: () => closeMenu(), rowHtml: (i, h) => rowHtml(i, h),
+  ui: () => UI, hid, theme: () => theme, baseTheme: () => UI.theme, trayOpen: () => !!tray, Sound, setUI: p => setUI(p), toast: t => toast(t), openMenu: (...a) => openMenu(...a), closeMenu: () => closeMenu(), rowHtml: (i, h) => rowHtml(i, h),
   system: at => power(at), layout: () => layout(), refocus: () => refocus(), playId: v => playId(v),   // system: vuelve al menú Sistema, a la fila de ese submenú
   previewPlay: id => { playPrev = id === 'auto' ? null : id; applyPlay(); show(); },        // «Intro para jugar» en directo mientras se desliza el selector
   afterFont: () => { placePlay(); if (items.length) layout(); },                              // otro tipo de letra: lo colocado midiendo el texto se recoloca
@@ -1411,7 +1452,8 @@ Sub.init({
 });
 GSUpd.init({ toast: t => toast(t), openMenu: (...a) => openMenu(...a), closeMenu: () => closeMenu(), system: at => power(at), Sound });   // «Buscar actualizaciones» (vuelve a Sistema) y «Confirmar que deseo esta actualización»
 Look.init({ ui: () => UI, api, setUI: p => setUI(p), merge: r => { UI = { ...UI, ...r }; }, valid: lookValid, sum: lookSum, idle: () => homeIdle(true), toast: t => toast(t), Sound,
-  openMenu: (...a) => openMenu(...a), ask: (t, o) => ask(t, o), appearance: (at, pj) => appearance(at, pj) });   // carrusel de aspectos
+  openMenu: (...a) => openMenu(...a), ask: (t, o) => ask(t, o), appearance: (at, pj) => appearance(at, pj),
+  refit: () => { placePlay(); if (items.length) layout(); } });   // carrusel de aspectos (refit: recoloca lo medido por texto cuando acaba de cargar la letra)
 Mej.fonts.load().then(() => Mej.fonts.apply(UI.font)).catch(() => {});                      // los tipos de letra que importaste
 
 // ───────────────────────── arranque ─────────────────────────

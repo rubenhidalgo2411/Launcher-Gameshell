@@ -83,11 +83,12 @@ function away() { win.setAlwaysOnTop(false); win.minimize(); }
 const slow = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(''), ms))]); // un icono lento no debe dejar la lista vacía
 ipcMain.handle('games', async () => {
   const all = load(), folders = new Set(all.filter(x => x.folder).map(x => x.id));
-  const out = await Promise.all(all.map(async x => {
+  const out = await Promise.all(all.map(async x0 => {
+    const { gpw, gsalt, ...x } = x0, lock = !!gpw;                                                            // la contraseña de un programa (gpw/gsalt) no sale de aquí: la pantalla solo sabe si la tiene
     const c = (x.customIcon && custom(x.customIcon)) || (x.logo && custom(x.logo, LOGOS_B())) || '';
     if (x.folder) return { ...x, parent: undefined, orig: x.name, icon: c, cover: !!c, hero: '' };           // subconsola: no tiene programa, solo un logo si le pusiste uno
     const parent = x.parent && folders.has(x.parent) ? x.parent : undefined;                                  // si su subconsola ya no existe, el juego vuelve al inicio
-    return { ...x, parent, orig: x.path ? baseName(x.path) : x.name, icon: c || await slow(icon(x.path), 5000), cover: !!c, hero: heroUrl(x) };
+    return { ...x, parent, lock, orig: x.path ? baseName(x.path) : x.name, icon: c || await slow(icon(x.path), 5000), cover: !!c, hero: heroUrl(x) };
   }));
   log('lista:', out.filter(x => !x.folder).length, 'juegos' + (folders.size ? ' · ' + folders.size + ' subconsolas' : ''));
   return out;
@@ -151,9 +152,10 @@ function spawnPlan(pl, p, onExit) {
   c.unref();
   return c;
 }
-ipcMain.handle('launch', (_, id) => {
+ipcMain.handle('launch', async (_, id, pw) => {
   const g = load().find(x => x.id === id);
   if (!g || g.folder) return;                                    // una subconsola no se lanza: solo se abre la carpeta (en el launcher)
+  if (!gOk(g, pw)) { log('contraseña del programa incorrecta:', g.name); await new Promise(r => setTimeout(r, 600)); return { needPw: true }; }   // la pantalla pregunta; esto lo comprueba main
   lockDesktop('abrir un juego'); // con la contraseña puesta, un escritorio que se hubiera quedado abierto no puede quedar debajo del juego
   const t = Date.now(), pl = Lanzar.plan(g.path, { hide: false });
   playing = true; log('abrir', g.name, g.path, '(' + pl.kind + ')');
@@ -165,8 +167,36 @@ ipcMain.handle('launch', (_, id) => {
   try { FPS.gameStarted({ exe: pl.exe, name: g.name }); } catch (e) { log('FPS:', e.message); }   // exe vacío si es un script: el contador mide el juego que tenga el foco
 });
 // programas marcados con "Abrirlo solo": se abren ocultos al iniciar el launcher (si no están ya abiertos)
+// ---- contraseña propia de un programa (Opciones del programa → Contraseña) ----
+// Se guarda su hash (scrypt + sal) en el propio juego (games.json: gpw / gsalt) y NUNCA se manda a la pantalla (el manejador games solo dice «lock»).
+// La pide al lanzarlo —lo comprueba main, no solo la pantalla— y no se abre solo al iniciar. Vale también la del launcher (si hay) como llave maestra por si se te olvida
+// la del programa, y el modo sin contraseña (R×8) la salta igual que la del escritorio. Para quitarla a mano: borra «gpw» y «gsalt» de ese juego en games.json.
+const gHash = (p, salt) => crypto.scryptSync(String(p || ''), String(salt || ''), 32);
+function gOk(g, p) {
+  if (!g || !g.gpw || bypass) return true;
+  try { if (crypto.timingSafeEqual(gHash(p, g.gsalt), Buffer.from(g.gpw, 'hex'))) return true; } catch {}
+  return !!(cfg().pw && check(p));                              // la del launcher, solo si existe (check() da true cuando no hay ninguna)
+}
+ipcMain.handle('game:pw', (_, id, cur, nw) => {                 // poner / cambiar / quitar la contraseña de un programa (nw vacía = quitarla)
+  const all = load(), g = all.find(x => x.id === id && !x.folder); if (!g) return { ok: false };
+  if (g.gpw && !gOk(g, cur)) return { ok: false, bad: true };
+  nw = String(nw || '').slice(0, 64);
+  save(all.map(x => {
+    if (x.id !== id) return x;
+    const y = { ...x }; delete y.gpw; delete y.gsalt;
+    if (nw) { y.gsalt = crypto.randomBytes(16).toString('hex'); y.gpw = gHash(nw, y.gsalt).toString('hex'); y.auto = false; }
+    return y;
+  }));
+  log('contraseña del programa', g.name, nw ? (g.gpw ? 'cambiada' : 'puesta') : 'quitada'); return { ok: true };
+});
+// logo con marco / sin marco de un programa (Opciones del programa): 'on' | 'off' | cualquier otra cosa = según el estilo
+ipcMain.handle('game:frame', (_, id, mode) => {
+  save(load().map(x => { if (x.id !== id) return x; const y = { ...x }; if (mode === 'on' || mode === 'off') y.frame = mode; else delete y.frame; return y; }));
+  return true;
+});
+
 function autostart() {
-  for (const g of load().filter(x => x.auto)) {
+  for (const g of load().filter(x => x.auto && !x.gpw)) {   // (uno con contraseña no se abre solo: nadie podría escribirla)
     const pl = Lanzar.plan(g.path, { hide: true });
     const go = () => { log('arranque automático:', g.name); spawnPlan(pl, g.path); };
     if (!pl.exe) { go(); continue; }   // un script o un acceso directo: no hay un .exe que buscar entre los procesos abiertos, así que se abre siempre
@@ -461,7 +491,7 @@ const UI_DEF = { theme: 'classic', name: 'GameShell', bg: '', intro: 'ps2-boot',
   introSnd: true, vol: 0.6, menuVol: 0.6, menuSnd: 'auto', introSndSrc: 'auto', bar: 'auto', top: 'auto', psWait: true, psReq: false, pswBg: '', alt: null, mode: '',
   introText: '', tile: 1, tabText: 'Juegos', webText: 'Web', webAds: true, webYt: true, webSb: true, webCookies: true, webOsk: true,
   play: 'auto', font: 'auto', dock: 0, emberY: 0, emberHue: 0, emberSat: 1, cosmosY: 0, fpsOn: false, fpsSize: 1, fpsWord: true, buzzOn: true, buzzBeep: true,
-  carousel: { boot: true, mins: 0, random: false, idx: -1, at: 0, items: [] }, resPre: { m: { w: 1920, h: 1200, hz: 120, ok: false }, s: { w: 3840, h: 2160, hz: 120, ok: false } },
+  logoFrame: 'auto', rowY: {}, carousel: { boot: true, mins: 0, random: false, idx: -1, at: 0, items: [] }, resPre: { m: { w: 1920, h: 1200, hz: 120, ok: false }, s: { w: 3840, h: 2160, hz: 120, ok: false } },
   hide: { theme: [], bg: [], intro: [], bar: [], top: [], font: [] }, gone: { theme: [], bg: [], intro: [], bar: [], top: [], font: [] }, v: 0 };   // play: «Intro para jugar» (auto|text|btn|cta|none) · font: tipo de letra · dock: ampliación con el ratón (0-3) · emberY/emberHue/emberSat: altura y color de Brasas · fpsOn/fpsSize: contador de FPS · carousel: carrusel de aspectos (cada aspecto guarda estilo, fondo, intro, letra, sonidos y Precarga) · resPre: los dos ajustes rápidos de resolución (teclas M y S; ok = ya confirmados una vez) · psReq: la Precarga Post Intro no se salta con teclado/ratón · pswBg: su foto · tile: tamaño de los iconos · tabText/webText: lo de arriba a la izquierda · web*: ajustes del navegador
    // hide: lo que se «elimina» desde el launcher (se puede restaurar) · gone: lo eliminado definitivamente · v: versión de los ajustes
 // la primera vez, si venías de «actualizacion» (prefs.json), se aprovechan sus ajustes: estilos y intros pasan a sus versiones b-*
@@ -500,7 +530,7 @@ const uiGet = () => {
   if (typeof c.fpsOn !== 'boolean') c.fpsOn = false;
   if (typeof c.fpsWord !== 'boolean') c.fpsWord = true;
   for (const k of ['buzzOn', 'buzzBeep']) if (typeof c[k] !== 'boolean') c[k] = true;   // mandos Buzz: activarlos solos / pitido al detectar el pincho
-  c.carousel = cleanCarousel(c.carousel); c.resPre = cleanResPre(c.resPre);
+  c.carousel = cleanCarousel(c.carousel); c.resPre = cleanResPre(c.resPre); c.rowY = cleanRowY(c.rowY); if (!['auto', 'on', 'off'].includes(c.logoFrame)) c.logoFrame = 'auto';
   if ((j.v || 0) < UI_VER) { // primera vez con esta versión
     c.v = UI_VER; c.intro = 'ps2-boot';
     try { fs.mkdirSync(path.dirname(UIF()), { recursive: true }); fs.writeFileSync(UIF(), JSON.stringify(c, null, 1)); } catch (e) { log('ui.json:', e.message); }
@@ -523,11 +553,19 @@ function cleanLook(o) {
   if (Number.isInteger(o.dock) && o.dock >= 0 && o.dock <= 3) l.dock = o.dock;
   if (typeof o.tile === 'number' && isFinite(o.tile)) l.tile = Math.max(0.5, Math.min(1.6, Math.round(o.tile * 100) / 100));
   for (const k of ['emberY', 'cosmosY']) if (typeof o[k] === 'number' && isFinite(o[k])) l[k] = Math.max(-40, Math.min(40, Math.round(o[k])));
+  if (o.rowY && typeof o.rowY === 'object') l.rowY = cleanRowY(o.rowY);
+  if (['auto', 'on', 'off'].includes(o.logoFrame)) l.logoFrame = o.logoFrame;
   if (typeof o.emberHue === 'number' && isFinite(o.emberHue)) l.emberHue = ((Math.round(o.emberHue) % 360) + 360) % 360;
   if (typeof o.emberSat === 'number' && isFinite(o.emberSat)) l.emberSat = Math.max(0, Math.min(2, Math.round(o.emberSat * 100) / 100));
   for (const k of ['tabText', 'webText']) if (typeof o[k] === 'string') l[k] = o[k].trim().slice(0, 24);
   if (typeof o.introText === 'string') l.introText = o.introText.trim().slice(0, 40);
   return l;
+}
+// altura de los iconos por estilo (Apariencia → Altura): { estilo: % de alto de pantalla, + = más arriba } · Brasas y Cosmos usan emberY / cosmosY
+function cleanRowY(o) {
+  const r = {}; if (!o || typeof o !== 'object') return r;
+  for (const [k, v] of Object.entries(o).slice(0, 60)) if (ID.test(k) && Number.isInteger(v) && v >= -40 && v <= 40 && v !== 0) r[k] = v;
+  return r;
 }
 const CAR_MINS = [0, 1, 5, 10, 15, 30, 60, 180, 360, 720, 1440];   // «cambiar cada…» en minutos (0 = nunca solo; siempre se puede a mano con Ctrl+←/→)
 function cleanCarousel(o) {
@@ -587,6 +625,8 @@ function uiSet(p) {
   if (typeof p.fpsSize === 'number' && isFinite(p.fpsSize)) c.fpsSize = Math.max(.5, Math.min(3, Math.round(p.fpsSize * 100) / 100));
   if (typeof p.introSndSrc === 'string' && (p.introSndSrc === 'auto' || ISND.test(p.introSndSrc))) c.introSndSrc = p.introSndSrc;
   if (typeof p.mode === 'string' && (p.mode === '' || ID.test(p.mode))) c.mode = p.mode;
+  if (['auto', 'on', 'off'].includes(p.logoFrame)) c.logoFrame = p.logoFrame;   // logos de los iconos: según el estilo / con marco / sin marco
+  if (p.rowY && typeof p.rowY === 'object') c.rowY = cleanRowY(p.rowY);         // altura de los iconos de cada estilo (se manda entera)
   if (p.carousel && typeof p.carousel === 'object') c.carousel = cleanCarousel({ ...c.carousel, ...p.carousel });   // el carrusel de aspectos (se manda entero)
   if (p.resPre && typeof p.resPre === 'object') c.resPre = cleanResPre({ ...c.resPre, ...p.resPre });             // los ajustes rápidos M y S
   if (p.alt === null) c.alt = null; // el otro aspecto para W×4

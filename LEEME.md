@@ -3,7 +3,16 @@
 Un solo launcher (carpeta `launcher/`) que reúne **todo** lo de `actualizado` (la base) y de `actualizacion`, más lo nuevo de la 2.1: la **intro de arranque de la PS2**, **5 estilos y 8 fondos nuevos**, **volumen de los sonidos**, **eliminar/restaurar** estilos, fondos e intros desde el propio launcher y la opción de **exigir el mando** en la pantalla del botón PS (que ahora se llama **Precarga Post Intro**).
 Ya no hay dos launchers que cambiar con W×4: todo se elige en **Opciones → Apariencia**.
 
-## Novedades de este parche
+## Novedades de este parche (2.3)
+
+| Qué | Dónde / cómo |
+|---|---|
+| **Altura de los iconos en TODOS los estilos** | **Apariencia → Altura de los iconos** (o la pestaña **Altura** de la bandeja): sube o baja la fila de −30 % a +30 %, con el nombre, la frase y el botón. Cada estilo recuerda la suya. Brasas y Cosmos conservan la que ya tenías (ahora con el mismo nombre). Ver *Altura de los iconos*. |
+| **Logos con marco o sin marco, a tu elección** | Un logo transparente se veía con tarjeta en unos estilos y flotando en otros. Ahora lo eliges tú: **Opciones del programa → Logo del icono** (*Según el estilo · Con marco · Sin marco*) y, para todos, **Apariencia → Logos de los iconos**. Ver *Logos con marco o sin marco*. |
+| **Contraseña para un programa concreto** | **Opciones del programa → Contraseña del programa**: se pide al abrirlo (también desde una subconsola), con candado en el icono. La comprueba el propio launcher, no solo la pantalla. Ver *Contraseña de un programa*. |
+| **Arreglo: «el nombre a un lado y el logo al otro»** | Con *Ampliación* y el ratón parado sobre la fila, el icono elegido se desplazaba y el nombre no. Ahora el nombre y el botón **acompañan** al icono, y al usar teclado, mando o `Ctrl+←/→` del carrusel la fila **vuelve a su sitio** hasta que muevas el ratón. Y cambiar de aspecto recoloca el nombre y el botón cuando acaba de cargar la letra nueva. |
+
+## Novedades de la 2.2
 
 | Qué | Dónde / cómo |
 |---|---|
@@ -22,8 +31,8 @@ Ya no hay dos launchers que cambiar con W×4: todo se elige en **Opciones → Ap
 |---|---|
 | **Subconsolas** (carpetas de juegos) | En la fila del inicio, la ficha **Crear subconsola** (detrás de *Añadir juego*) crea una carpeta donde agrupar juegos. Al abrirla se ven los juegos como **portadas en cuadrícula, con el nombre debajo**. Se llena con **Opciones de un juego → Mover a una subconsola…** o con **Añadir juego** estando dentro. Ver *Subconsolas*. |
 | **Reordenar los programas** | **T / □** sobre un programa o una subconsola (o **Opciones → Mover de sitio**) lo coge: **←/→** lo colocan y **Intro** lo suelta; se guarda al momento. Vale en la fila del inicio y dentro de una subconsola. Ver *Mover de sitio*. |
-| **Brasas en acordeón** | Estilo nuevo: el aspecto de Brasas con los iconos **en arco, como en Cosmos**. Su altura se cambia en **Brasas · altura de los iconos**. |
-| **Cosmos: altura y marco** | **Apariencia → Cosmos · altura de los iconos** (de −30 % a +30 %, como la de Brasas). Y el icono elegido ya solo lleva el **marco blanco**: fuera el aro lila/azul de fuera. |
+| **Brasas en acordeón** | Estilo nuevo: el aspecto de Brasas con los iconos **en arco, como en Cosmos**. Su altura se cambia en **Altura de los iconos**. |
+| **Cosmos: altura y marco** | **Apariencia → Altura de los iconos** (de −30 % a +30 %, como la de Brasas). Y el icono elegido ya solo lleva el **marco blanco**: fuera el aro lila/azul de fuera. |
 | **Foco del ratón en la fila** | Con el puntero sobre la fila, el aro de foco y el nombre se van al icono que tiene debajo y el elegido con el teclado lo pierde mientras tanto. La fila no se mueve hasta que haces clic; pulsar una tecla o un botón del mando devuelve el foco al icono elegido. |
 | **Programas sin nombre** | **Cambiar nombre…** con el campo vacío deja el icono **sin nombre**. **Volver al nombre original** sigue restaurando el del archivo. |
 | **FPS: sin la palabra «FPS»** | **Esc → Sistema → Contador de FPS → Palabra «FPS»**: con *No* sale solo el número. |
@@ -37,7 +46,7 @@ Ya no hay dos launchers que cambiar con W×4: todo se elige en **Opciones → Ap
 | **Tipo de letra independiente del estilo** | **Apariencia → Tipo de letra**: la letra se elige aparte y vale con cualquier estilo (*La del estilo* = como siempre). Hay **6 de Windows** (Segoe UI, Bahnschrift, Consolas, Georgia, Impact, Trebuchet MS), **18 incluidas** (en `assets/fuentes`; licencias en `LICENCIAS.txt`) y las que **añadas tú** con *＋ Añadir tipo de letra…* (`.ttf`, `.otf`, `.woff`, `.woff2`: se copian a `%APPDATA%\gameshell\fuentes`). Cada tarjeta se ve con su propia letra y se puede **eliminar y restaurar** como los estilos y los fondos (la que importaste se borra de verdad; tu archivo original no se toca). |
 | **Ampliación tipo Dock de macOS** (opcional) | **Apariencia → Ampliación al pasar el ratón**: *No* (por defecto) · *Suave* · *Media* · *Fuerte*. Al mover el ratón por la fila, los iconos cercanos crecen y los vecinos se apartan sin pisarse; crecen hacia arriba para no tapar el nombre. Con un menú, el selector inferior o una intro delante se retira sola. |
 | **Brasas: color** | **Apariencia → Brasas · color** (sale con el estilo *o* el fondo Brasas): Fuego (el de siempre), Carmesí, Oro, Lima, Esmeralda, Turquesa, Hielo, Azul, Violeta, Magenta, Rosa y Plata. Cambia las chispas, el resplandor, el marco del icono y los textos. |
-| **Brasas: altura de los iconos** | **Apariencia → Brasas · altura de los iconos** (con los estilos Brasas y Brasas en acordeón): de −30 % a +30 % del alto de la pantalla, de 5 en 5. Mueve juntos los iconos, el nombre y la frase. |
+| **Brasas: altura de los iconos** | **Apariencia → Altura de los iconos** (ahora vale en todos los estilos; antes solo en Brasas y Cosmos): de −30 % a +30 % del alto de la pantalla, de 5 en 5. Mueve juntos los iconos, el nombre y la frase. |
 | **Intro para jugar, a tu gusto** | **Apariencia → Intro para jugar**: *Mismo del estilo* · *Texto «Intro para jugar»* · *Botón «Jugar»* (el de «···» del PS5) · *Pastilla blanca ▶* (la del PS5 de actualización) · *Nada*. Vale con cualquier estilo (se coloca bajo el nombre). |
 | **Barras: «Nada» y eliminar** | En **Barra inferior** y **Barra superior** hay una tarjeta **Nada** (no se ve ninguna barra) y todas las barras se pueden **eliminar y restaurar** igual que los estilos (*Mismo del estilo* y *Nada* no). |
 | **Probar todos los sonidos** | **Sonidos de los menús**: `□` / `T` oye el timbre marcado entero (los **6 sonidos**: mover, elegir, volver, abrir, tecla y error), `←/→` los oye **de uno en uno** y el **▶** de cada fila lo hace con el ratón. **Sonido de la intro**: `□` / `T` / **▶** la oyen entera sin elegirla. Probar nunca cambia lo elegido; `Intro/✕` elige. |
@@ -82,15 +91,15 @@ Para volver al escritorio normal: `quitar-shell.bat`. Autologin: `autologin-acti
 
 | Menú | Qué hay |
 |---|---|
-| **Opciones → Apariencia** (o el botón **Share** del mando) | Estilo · **Foto de la derecha (PS5)** (solo con un estilo PS5) · Fondo · Añadir foto de fondo… · Barra inferior · Barra superior · **Tipo de letra** · **Intro para jugar** · **Tamaño de iconos** · **Ampliación al pasar el ratón** · **Brasas · color / altura** (con Brasas o Brasas en acordeón) · **Cosmos · altura** (solo con Cosmos) · **Texto de arriba a la izquierda** · Intro · **Precarga Post Intro** (con *Exigir el mando*) · Sonidos · **Carrusel de aspectos** · **Restaurar lo eliminado** (solo sale si has eliminado algo) |
-| **Opciones** | Lo del programa marcado (abrir al iniciar, **mover de sitio**, **mover a una subconsola**, **cambiar nombre** —puede quedarse vacío—, cambiar logo, ocultar, quitar de la lista) · **Apariencia** · **Navegador** · **Sistema…** (un atajo al menú Sistema). Ya no mezcla ajustes del equipo con lo del programa |
+| **Opciones → Apariencia** (o el botón **Share** del mando) | Estilo · **Foto de la derecha (PS5)** (solo con un estilo PS5) · Fondo · Añadir foto de fondo… · Barra inferior · Barra superior · **Tipo de letra** · **Intro para jugar** · **Tamaño de iconos** · **Ampliación al pasar el ratón** · **Altura de los iconos** · **Logos de los iconos** · **Brasas · color** (con Brasas o Brasas en acordeón) · **Texto de arriba a la izquierda** · Intro · **Precarga Post Intro** (con *Exigir el mando*) · Sonidos · **Carrusel de aspectos** · **Restaurar lo eliminado** (solo sale si has eliminado algo) |
+| **Opciones** | Lo del programa marcado (abrir al iniciar, **mover de sitio**, **mover a una subconsola**, **cambiar nombre** —puede quedarse vacío—, cambiar logo, **logo del icono con o sin marco**, **contraseña del programa**, ocultar, quitar de la lista) · **Apariencia** · **Navegador** · **Sistema…** (un atajo al menú Sistema). Ya no mezcla ajustes del equipo con lo del programa |
 | **Esc / ○ → Sistema** | Suspender · Reiniciar · Apagar · Cerrar sesión · **Escritorio de Windows** · **Cerrar el escritorio de Windows** (solo si GameShell es la shell) · **Resolución de pantalla** (con las teclas **M** y **S**) · **Bluetooth** · **Contador de FPS** · **Mandos Buzz** · **Modo Juego** · **Buscar actualizaciones** · Ajustes del launcher (contraseña, nombre) |
 
 ### Listas largas (intros, fotos…)
 Las listas se **compactan solas** para que quepan enteras en pantalla (también en portátiles de 1366×768). Si aun así alguna no cabe, se desplaza con las flechas (la fila marcada siempre se ve). Para moverte rápido: `Inicio` / `Fin` (primera / última fila), `RePág` / `AvPág` (de 5 en 5; en el mando, `L1` / `R1`) o la rueda del ratón. Si cambias de intro y quieres volver a la de la PS2: **Apariencia → Intro → «PS2 · Arranque»** es la primera fila (`Inicio` te lleva).
 
 ### Estilo, Fondo y barras: el selector inferior
-Al entrar en **Estilo**, **Fondo**, **Barra inferior**, **Barra superior**, **Tipo de letra**, **Intro para jugar**, **Tamaño de iconos**, **Ampliación** (y, con Brasas, **Brasas · color** y **Brasas · altura**) el menú baja a una bandeja pegada abajo y **lo de arriba se ve casi entero mientras deslizas**:
+Al entrar en **Estilo**, **Fondo**, **Barra inferior**, **Barra superior**, **Tipo de letra**, **Intro para jugar**, **Tamaño de iconos**, **Ampliación** (**Altura** y, con Brasas, **Brasas · color**) el menú baja a una bandeja pegada abajo y **lo de arriba se ve casi entero mientras deslizas**:
 `←/→` desliza (se ve en directo) · `Intro/✕` elige · `Esc/○` cancela (vuelve a como estaba) · `↑/↓` (o `L1/R1`) cambia de apartado sin salir.
 **Estilo** es la *colocación* (dónde van los iconos, el título, las barras…) y **Fondo** es lo que se ve *detrás*: son cosas independientes. En **Fondo** están primero *Del estilo* y los **19 fondos animados** (cada tarjeta con su miniatura; la etiqueta dice de qué estilo viene) y luego tus fotos. Se pueden eliminar y restaurar igual que las fotos.
 En **Fondo**, al final está **＋ Añadir foto de fondo…** (elige una o varias fotos de tu PC; se copian tal cual, sin perder calidad) y **Quitar mis fotos importadas**.
@@ -150,8 +159,8 @@ Limitaciones sinceras: no son las extensiones originales, sino un motor propio c
 
 ### Brasas: color y altura
 - **Brasas · color**: 12 colores (el original se llama *Fuego*). Vale con el **estilo** Brasas y con el **fondo** Brasas puesto en cualquier otro estilo (cambia las chispas del fondo y, en el estilo, también el marco, el resplandor y los textos).
-- **Brasas · altura de los iconos**: de −30 % a +30 % de la altura de la pantalla (arriba = positivo). Vale con los **estilos** Brasas y **Brasas en acordeón**, que son los que colocan los iconos a esa altura.
-- **Cosmos · altura de los iconos**: lo mismo, para el estilo Cosmos (el arco entero baja o sube, con el nombre y la frase). Los demás estilos tienen su sitio fijo (para moverlos todos hay **Tamaño de iconos**).
+- **Altura de los iconos**: de −30 % a +30 % de la altura de la pantalla (arriba = positivo). Vale en **todos** los estilos y cada uno recuerda la suya (Brasas y Brasas en acordeón comparten la de Brasas, y Cosmos tiene la suya, como siempre).
+- Se mueven juntos los iconos, el **nombre**, la **frase** y el **botón** (*Jugar* / *Intro para jugar*). En Cosmos el arco entero baja o sube. Un estilo con la fila muy arriba o muy abajo puede dejar iconos fuera de pantalla: ajusta a tu gusto.
 - **Brasas en acordeón** es Brasas (mismo fondo, colores y marcos) con la colocación de Cosmos: los iconos en arco, girados según su posición.
 
 ### Intro para jugar
@@ -209,7 +218,7 @@ Antes, el orden de los programas quedaba fijado al añadirlos. Ahora:
 - Se pueden mover los programas y también las subconsolas.
 
 ### Foco del ratón en la fila
-Con el puntero sobre la fila, el **aro de foco** y el **nombre** se van al icono que tiene debajo (pasa con o sin *Ampliación al pasar el ratón*). El icono elegido con el teclado deja de llevar el aro mientras tanto. La fila **no se desplaza** por pasar el ratón (si lo hiciera, los iconos se moverían bajo el puntero y la lista saldría corriendo); la selección cambia al hacer clic. Solo cuenta el **movimiento real** del ratón: con el puntero parado encima de la fila, navegar con teclado o mando funciona como siempre, y pulsar cualquier tecla o botón devuelve el foco al icono elegido.
+Con el puntero sobre la fila, el **aro de foco** y el **nombre** se van al icono que tiene debajo (pasa con o sin *Ampliación al pasar el ratón*). El icono elegido con el teclado deja de llevar el aro mientras tanto. La fila **no se desplaza** por pasar el ratón (si lo hiciera, los iconos se moverían bajo el puntero y la lista saldría corriendo); la selección cambia al hacer clic. Solo cuenta el **movimiento real** del ratón: con el puntero parado encima de la fila, navegar con teclado o mando funciona como siempre, y pulsar cualquier tecla o botón devuelve el foco al icono elegido. **Con *Ampliación* activada**, la fila sí se abre alrededor del puntero y el icono elegido puede desplazarse: **el nombre, la frase y el botón se desplazan con él**, y al usar teclado, mando o `Ctrl+←/→` la ampliación se **aparca** (la fila vuelve a su sitio) hasta que mueves el ratón otra vez.
 
 ### Mandos Buzz!
 **Esc → Sistema → Mandos Buzz.** Los Buzz! son solo para los juegos (PCSX2…): en el launcher no hacen nada.
@@ -227,6 +236,24 @@ Usa las funciones de Windows (`ChangeDisplaySettingsEx`) a través de PowerShell
 
 **Dos ajustes rápidos, con las teclas `M` y `S`.** Arriba del menú hay dos filas guardadas: **Moonlight** (`M`: 1920 × 1200 a 120 Hz) y **2160p** (`S`: 3840 × 2160 a 120 Hz). Se activan pulsando la letra **en el launcher** (con el launcher a la vista y sin menús abiertos) o dentro de este menú. **La primera vez** que usas cada uno pasa por el camino seguro (la cuenta atrás de 15 s); en cuanto lo confirmas con *Mantener*, las veces siguientes **se aplica y se guarda al instante**, sin preguntar. Si la pantalla no admite ese modo, avisa y no cambia nada (y si alguna vez te quedas sin imagen, pulsa la otra letra, que el teclado sigue funcionando). Para redefinirlos: elige resolución y frecuencia arriba y usa **Guardar esta selección en M / en S**.
 
+### Altura de los iconos
+**Apariencia → Altura de los iconos** (también la pestaña **Altura** de la bandeja, con vista previa en directo) sube o baja la fila de iconos **en cualquier estilo**, de −30 % a +30 % de la altura de la pantalla en pasos de 5. Mueve a la vez los iconos, el nombre, la frase y el botón. Cada estilo guarda su altura (`rowY` en `ui.json`; Brasas y Cosmos siguen usando `emberY` y `cosmosY`) y el **carrusel de aspectos** la guarda y la restaura.
+
+### Logos con marco o sin marco
+Los estilos dibujan los iconos de forma distinta: casi todos meten el logo en una **tarjeta** (fondo, borde y sombra) y algunos, como *PS3 · Onda XMB*, lo dejan **flotando**. Un logo transparente (`.webp` o `.png`) se veía así o asá según el estilo. Ahora eliges tú:
+- **Opciones del programa → Logo del icono**: *Según el estilo* (lo de siempre) · *Con marco* · *Sin marco*. `←`/`→` o `Intro` cambian entre las tres. Es de ese programa.
+- **Apariencia → Logos de los iconos**: lo mismo para **todos** los programas. Lo que elijas en un programa manda sobre esto.
+- *Sin marco* quita fondo, borde y sombra de la tarjeta (el icono elegido se distingue por su tamaño y un brillo suave). *Con marco* solo cambia algo en los estilos de iconos sin fondo, donde añade una tarjeta.
+- Las portadas (imágenes sin transparencia) se ven igual con o sin marco. El ajuste de todos va en el **carrusel de aspectos**; el de cada programa, en `games.json` (`frame`).
+
+### Contraseña de un programa
+**Opciones del programa → Contraseña del programa → Poner contraseña…** (te la pide dos veces). Desde entonces:
+- Al abrir ese programa, el launcher **pide la contraseña** (teclado en pantalla) antes de hacer nada, también desde una subconsola. El icono lleva un **candado**.
+- **La comprueba el propio launcher** (`main.js`), no solo la pantalla: no se salta llamando a otra función. Se guarda solo su **hash** (scrypt con sal) en `games.json` (`gpw`/`gsalt`) y nunca llega a la pantalla.
+- Un programa con contraseña **no se abre solo al iniciar** (nadie podría escribirla).
+- **Cambiarla o quitarla** pide la actual. Vale también como **llave maestra la contraseña del launcher** (si tienes una), por si se te olvida la del programa; y el **modo sin contraseña** (`R`×8) la salta igual que la del escritorio.
+- Si aun así la pierdes: cierra el launcher y borra `gpw` y `gsalt` de ese programa en `games.json`.
+
 ### Cerrar el escritorio de Windows
 Cuando GameShell es la **shell de Windows** (`instalar-shell.bat`), el escritorio de Windows no existe hasta que sales a él con **Esc → Sistema → Escritorio de Windows**: lo que arrancas entonces es `explorer.exe`, un visitante que Windows no reinicia solo. **Esc → Sistema → Cerrar el escritorio de Windows** lo cierra (con aviso previo) y devuelve el launcher a primer plano, **como si nunca hubieras salido al escritorio**: sin barra de tareas, sin iconos, sin ventanas del Explorador. No pide contraseña (cerrar el escritorio es el sentido seguro).
 - **Desde el propio escritorio**, sin tener que volver antes al launcher: **`Ctrl+Alt+Mayús+H`** lo cierra y vuelve al launcher. (`Ctrl+Mayús+H`, como siempre, solo vuelve al launcher dejando el escritorio abierto.)
@@ -240,7 +267,7 @@ Cuando GameShell es la **shell de Windows** (`instalar-shell.bat`), el escritori
 Si los ajustes no se abrieran con tu Windows en modo shell, usa el asistente de emparejar; el motivo queda en `gameshell.log` («Bluetooth: …»).
 
 ### Carrusel de aspectos
-Un **aspecto** guarda **todo lo que define cómo se ve y suena el launcher**: estilo, fondo, barras, tipo de letra, tamaño de iconos, ampliación, color y altura de Brasas/Cosmos, textos de arriba, **intro** (con su foto, texto y sonido), sonido de los menús y foto de la **Precarga**. (No entran los volúmenes ni los interruptores de sonido: son preferencias tuyas.) El carrusel es la lista de aspectos guardados y cambia de uno a otro **solo** y **a mano**.
+Un **aspecto** guarda **todo lo que define cómo se ve y suena el launcher**: estilo, fondo, barras, tipo de letra, tamaño de iconos, ampliación, altura de los iconos, color de Brasas, logos con o sin marco, textos de arriba, **intro** (con su foto, texto y sonido), sonido de los menús y foto de la **Precarga**. (No entran los volúmenes ni los interruptores de sonido: son preferencias tuyas.) El carrusel es la lista de aspectos guardados y cambia de uno a otro **solo** y **a mano**.
 - **Crearlo:** deja el launcher como quieres → **Apariencia → Carrusel de aspectos → Añadir el aspecto de ahora…** (te pide un nombre). Luego cambia lo que quieras (otro estilo, otra intro…) y vuelve a **Añadir**: ya son dos. Hasta 24.
 - **Cambia solo:** *Cambiar al iniciar el launcher* (Sí por defecto: así cada arranque estrena aspecto **con su intro, su sonido y su Precarga**) y/o *Cambiar cada…* (Nunca · 5 min · 15 min · 30 min · 1 h · 3 h · Cada día; solo cuando el launcher está a la vista y sin nada abierto, con un fundido corto). *Orden*: en secuencia o al azar.
 - **A mano:** **`Ctrl+←` / `Ctrl+→`** en el teclado (o **L2 / R2** en el mando) pasan al aspecto anterior / siguiente. Solo con el launcher a la vista y sin menús abiertos. Si el aspecto de ahora no está guardado, avisa la primera vez («se perdería · vuelve a pulsar»).
@@ -295,7 +322,7 @@ Los de `actualizacion` mantienen su colocación exacta (comprobada icono a icono
 - **Cyberpunk · Neo-Tokio** — ciudad de noche con lluvia, carteles de neón y plantas iluminadas en tres capas de edificios; los iconos llevan marco de «mira» (cian; el elegido, amarillo) y el título lleva aberración cromática.
 - **Cosmos** — nebulosa, estrellas que titilan y un planeta; los iconos orbitan en arco, girados según su posición.
 - **Brasas** — oscuridad con chispas que suben de un fuego y se enfrían del amarillo al rojo; el icono elegido arde. Ahora con **12 colores** y la **altura de los iconos** a tu gusto (ver *Brasas*, más abajo).
-- **Brasas en acordeón** — Brasas con los iconos **en arco, como en Cosmos** (mismo fondo, colores y marcos). Su altura es la misma de Brasas (**Brasas · altura de los iconos**).
+- **Brasas en acordeón** — Brasas con los iconos **en arco, como en Cosmos** (mismo fondo, colores y marcos). Su altura es la misma de Brasas (**Altura de los iconos**).
 - **Sakura** — atardecer con un cerezo en flor, luna y pétalos al viento.
 Cada uno trae también su **timbre de menú** (se elige igual que los demás).
 
@@ -323,6 +350,6 @@ Es un reescalado: **mejora mucho los bordes y los bloques, pero no puede inventa
 - Lo de los **Buzz** y los **scripts** se probó con un Windows y un pincho **simulados** (arranque, avisos, reintentos, apagado, cómo se abre cada tipo de archivo, y que el launcher haga caso a tu mando aunque el Buzz ocupe la primera casilla). **Solo se puede comprobar en tu PC**: el pincho de verdad, que Python (`py` / `python`) lo vea la sesión del usuario que abre GameShell, y la ventana de administrador del permiso de FPS. Si algo falla, `gameshell.log` lo dice («Buzz: …», «FPS: permiso · …», «mando visto: …»).
 
 ## Datos (`%APPDATA%\gameshell`)
-`ui.json` (apariencia, volúmenes, lo eliminado…) · `games.json` (programas, subconsolas y su orden) · `settings.json` (contraseña) · `fondos\` (tus fotos y sus miniaturas) · `fuentes\` (tus tipos de letra) · `bin\` (PresentMon, si lo descargas) · `iconos\` y `logos\` (logos de juegos: se leen los dos formatos) · `carteles\` (las fotos de la derecha de los estilos PS5) · en `ui.json` también: `carousel` (los aspectos guardados) y `resPre` (los ajustes rápidos M y S) · `bloqueo\` (listas del bloqueador de anuncios) · `sonidos\` (opcional: `ps2`, `ps3`, `ps5`, `ps2boot`, `ps4-pulso`, `neotokio`, `cosmos-eco`, `brasas`, `sakura-koto`, `retro-8bits`) · `permiso-fps.txt` y `fps-permiso.json` (informe del último permiso de FPS y cuándo se dio) · `gameshell.log`.
+`ui.json` (apariencia, volúmenes, lo eliminado…) · `games.json` (programas, subconsolas y su orden) · `settings.json` (contraseña) · `fondos\` (tus fotos y sus miniaturas) · `fuentes\` (tus tipos de letra) · `bin\` (PresentMon, si lo descargas) · `iconos\` y `logos\` (logos de juegos: se leen los dos formatos) · `carteles\` (las fotos de la derecha de los estilos PS5) · en `ui.json` también: `carousel` (los aspectos guardados), `resPre` (los ajustes rápidos M y S), `rowY` (la altura de los iconos de cada estilo) y `logoFrame` (logos con o sin marco) · en `games.json`: `frame`, `gpw` y `gsalt` de cada programa · `bloqueo\` (listas del bloqueador de anuncios) · `sonidos\` (opcional: `ps2`, `ps3`, `ps5`, `ps2boot`, `ps4-pulso`, `neotokio`, `cosmos-eco`, `brasas`, `sakura-koto`, `retro-8bits`) · `permiso-fps.txt` y `fps-permiso.json` (informe del último permiso de FPS y cuándo se dio) · `gameshell.log`.
 `actualizacion\\` (estado de las actualizaciones y `arranque.log`, el diario del arranque seguro).
 Si algo falla, mira `gameshell.log`. Para probar sin instalar: `npm install` y luego `npm start` (abre el launcher en ventana).

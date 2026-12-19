@@ -69,7 +69,7 @@ const Mej = (() => {
   // así todo es continuo y los iconos nunca se pisan. Crecen hacia arriba (el borde de abajo no se mueve) para no tapar el nombre.
   const DOCK = [['No', 'Sin ampliación'], ['Suave', 'Crecen un poco'], ['Media', 'Se nota bien'], ['Fuerte', 'Como en el Dock de macOS']];
   const DOCK_A = [0, .22, .42, .68];
-  const dk = { lvl: 0, x: 0, y: 0, sx: 0, act: 0, want: false, raf: 0, box: null, t: 0 };
+  const dk = { lvl: 0, x: 0, y: 0, sx: 0, act: 0, want: false, raf: 0, box: null, t: 0, park: false, px: -1, py: -1 };   // park: el teclado/mando tomaron el relevo → sin ampliación hasta que el ratón se MUEVA
   const bell = d => d >= 1 ? 0 : (1 + Math.cos(Math.PI * d)) / 2;
   const bellInt = u => u >= 1 ? .5 : u / 2 + Math.sin(Math.PI * u) / (2 * Math.PI);          // ∫₀ᵘ bell
   // G: [{cx, cy, k}] (centro y escala de cada icono, antes de pintar) · b: tamaño base en px. Cambia G y dice si hay ampliación.
@@ -89,7 +89,7 @@ const Mej = (() => {
     return true;
   }
   // el puntero tiene que estar sobre la fila (o muy cerca) y no puede haber menús, bandeja ni intro delante
-  const zone = () => { const x = dk.box; return !!(x && C.canDock && C.canDock() && dk.x >= x.L - x.b * .35 && dk.x <= x.R + x.b * .35 && dk.y >= x.T - x.b * .45 && dk.y <= x.B + x.b * .3); };
+  const zone = () => { const x = dk.box; return !!(x && !dk.park && C.canDock && C.canDock() && dk.x >= x.L - x.b * .35 && dk.x <= x.R + x.b * .35 && dk.y >= x.T - x.b * .45 && dk.y <= x.B + x.b * .3); };
   const ease = (k60, dt) => 1 - Math.pow(1 - k60, dt / 16.667);          // la suavidad es por tiempo, no por fotograma: igual a 30, 60 o 144 fps
   function dockTick(now) {
     dk.raf = 0;
@@ -106,6 +106,7 @@ const Mej = (() => {
   }
   const dockKick = () => { if (!dk.raf && (dk.lvl || dk.act > 0)) dk.raf = requestAnimationFrame(dockTick); };
   addEventListener('mousemove', e => {
+    if (e.clientX !== dk.px || e.clientY !== dk.py) { dk.px = e.clientX; dk.py = e.clientY; dk.park = false; }   // movimiento real del ratón: la ampliación vuelve a estar disponible
     if (!dk.lvl && dk.act <= 0) return;
     dk.x = e.clientX; dk.y = e.clientY;
     const x = dk.box;
@@ -124,7 +125,10 @@ const Mej = (() => {
     hovT = setTimeout(() => { hov = -1; C.refocus && C.refocus(); }, 140);
   };
   const hoverReset = () => { clearTimeout(hovT); hov = -1; };
-  const hoverLeave = () => { clearTimeout(hovT); if (hov < 0) return false; hov = -1; return true; };   // el teclado o el mando toman el relevo: el foco vuelve al seleccionado
+  // el teclado o el mando toman el relevo: el foco vuelve al seleccionado Y la fila vuelve a su sitio (con el puntero parado encima, la ampliación la abría alrededor
+  // del puntero y el icono seleccionado se separaba del nombre). Con la bandeja abierta no se aparca: ahí el ratón sirve para probar la ampliación.
+  function dockPark() { if (dk.park || (C.trayOpen && C.trayOpen())) return; dk.park = true; if (dk.act > 0 || dk.want) dockKick(); }
+  const hoverLeave = () => { clearTimeout(hovT); dockPark(); if (hov < 0) return false; hov = -1; return true; };
   // Solo cuenta el MOVIMIENTO REAL del ratón (no «mouseover»): si el puntero se queda parado sobre la fila y los iconos se deslizan por debajo al navegar con teclado o mando,
   // el navegador avisa igualmente de que ahora hay otro icono bajo el puntero, y el foco se pelearía con el teclado.
   let lx = -1, ly = -1;
@@ -161,7 +165,17 @@ const Mej = (() => {
   }
 
   // ───────────────────────── selector inferior: tarjetas de lo nuevo ─────────────────────────
-  const TAB_LABEL = { font: 'Tipo de letra', play: 'Intro para jugar', dock: 'Ampliación', emberc: 'Brasas · color', embery: 'Brasas · altura', cosmosy: 'Cosmos · altura' };
+  // ───────────────────────── altura de los iconos (vale en TODOS los estilos) ─────────────────────────
+  // Brasas y Cosmos guardan la suya donde siempre (emberY / cosmosY: ya mueven iconos y nombre con --ey / --cy) y el resto de estilos, una por estilo, en rowY.
+  // Para esos, app.js suma el desplazamiento a la colocación (layout) y --ry mueve con los iconos el nombre, la frase y el botón (css/mejoras.css).
+  const ownRow = th => th === 'ember' || th === 'ember-accordion' || th === 'cosmos';
+  const rowKey = th => th === 'ember' || th === 'ember-accordion' ? 'emberY' : th === 'cosmos' ? 'cosmosY' : 'rowY';
+  const rowGet = (u, th) => { const k = rowKey(th); return k === 'rowY' ? ((u.rowY || {})[th] || 0) : (u[k] || 0); };
+  const rowPatch = (u, th, v) => { const k = rowKey(th); return k === 'rowY' ? { rowY: { ...(u.rowY || {}), [th]: v } } : { [k]: v }; };
+  let rowPv = null;                                                // valor que se está viendo en directo en la bandeja (null = el guardado)
+  const rowOf = th => ownRow(th) ? 0 : rowPv !== null ? rowPv : num(((C.ui().rowY || {})[th]) || 0, -40, 40, 0);   // % del alto de pantalla (+ = más arriba) que layout() suma
+  function applyRowPv(th, v) { if (ownRow(th)) { if (th === 'cosmos') applyCosmos({ y: v }); else applyEmber({ y: v }); rowPv = null; } else rowPv = v; }
+  const TAB_LABEL = { font: 'Tipo de letra', play: 'Intro para jugar', dock: 'Ampliación', emberc: 'Brasas · color', rowy: 'Altura' };
   const EY = [30, 25, 20, 15, 10, 5, 0, -5, -10, -15, -20, -25, -30];
   const styleFont = () => (C.theme && C.theme() === 'cyber') ? 'Bahnschrift' : 'Segoe UI';
   const playNow = () => C.playId ? C.playId('auto') : 'text';
@@ -181,7 +195,7 @@ const Mej = (() => {
     if (tab === 'dock') return { now: String(u.dock || 0), list: DOCK.map(([name, desc], i) => ({ id: String(i), name, desc: desc + (i ? ' · mueve el ratón sobre los iconos' : ''), cls: 'txt' })) };
     if (tab === 'emberc') return { now: String(EMBER_C.findIndex(c => c.hue === (u.emberHue || 0) && c.sat === (u.emberSat === undefined ? 1 : u.emberSat))),
       list: EMBER_C.map((c, i) => ({ id: String(i), name: c.name, desc: c.desc, cls: 'txt sw', bg: `radial-gradient(120% 90% at 50% 112%,${hsl(20 + c.hue, c.sat, .55)} 0%,${hsl(14 + c.hue, c.sat * .9, .26)} 38%,transparent 72%),linear-gradient(180deg,${hsl(14 + c.hue, c.sat * .6, .04)},${hsl(14 + c.hue, c.sat * .8, .12)})` })) };
-    if (tab === 'embery' || tab === 'cosmosy') return { now: String((tab === 'embery' ? u.emberY : u.cosmosY) || 0), list: EY.map(v => ({ id: String(v), name: (v > 0 ? '+' : '') + v + ' %', desc: v === 0 ? 'La altura de siempre' : v > 0 ? 'Más arriba' : 'Más abajo', cls: 'txt' })) };
+    if (tab === 'rowy') return { now: String(rowGet(u, C.baseTheme())), list: EY.map(v => ({ id: String(v), name: (v > 0 ? '+' : '') + v + ' %', desc: v === 0 ? 'La altura de siempre' : v > 0 ? 'Más arriba' : 'Más abajo', cls: 'txt' })) };
     return null;
   }
   // se ve en directo mientras se desliza (nada se guarda hasta elegir)
@@ -190,8 +204,7 @@ const Mej = (() => {
     else if (tab === 'play') C.previewPlay && C.previewPlay(c.id);
     else if (tab === 'dock') dockSet(+c.id);
     else if (tab === 'emberc') { const e = EMBER_C[+c.id]; if (e) applyEmber({ hue: e.hue, sat: e.sat }); }
-    else if (tab === 'embery') { applyEmber({ y: +c.id }); C.layout && C.layout(); }
-    else if (tab === 'cosmosy') { applyCosmos({ y: +c.id }); C.layout && C.layout(); }
+    else if (tab === 'rowy') { applyRowPv(C.baseTheme(), +c.id); C.layout && C.layout(); }
   }
   // lo que se guarda al elegir
   function patch(tab, c) {
@@ -199,19 +212,17 @@ const Mej = (() => {
     if (tab === 'play') return { play: c.id };
     if (tab === 'dock') return { dock: +c.id };
     if (tab === 'emberc') { const e = EMBER_C[+c.id]; return { emberHue: e.hue, emberSat: e.sat }; }
-    if (tab === 'embery') return { emberY: +c.id };
-    if (tab === 'cosmosy') return { cosmosY: +c.id };
+    if (tab === 'rowy') return rowPatch(C.ui(), C.baseTheme(), +c.id);
     return {};
   }
   const label = {
     font: () => fontName(C.ui().font), play: () => { const p = C.ui().play; return !p || p === 'auto' ? 'Mismo del estilo' : PLAYS[p].name; },
     dock: () => DOCK[C.ui().dock || 0][0],
     emberc: () => { const u = C.ui(), c = EMBER_C.find(c => c.hue === (u.emberHue || 0) && c.sat === (u.emberSat === undefined ? 1 : u.emberSat)); return c ? c.name : 'Personalizado'; },
-    embery: () => { const y = C.ui().emberY || 0; return y ? (y > 0 ? '+' : '') + y + ' %' : 'La de siempre'; },
-    cosmosy: () => { const y = C.ui().cosmosY || 0; return y ? (y > 0 ? '+' : '') + y + ' %' : 'La de siempre'; }
+    rowy: () => { const y = rowGet(C.ui(), C.baseTheme()); return y ? (y > 0 ? '+' : '') + y + ' %' : 'La de siempre'; }
   };
   // lo guardado vuelve a pantalla (al cancelar el selector o cambiar de apartado)
-  function restore() { const u = C.ui(); applyFont(u.font); dockSet(u.dock || 0); applyEmber({ hue: u.emberHue || 0, sat: u.emberSat === undefined ? 1 : u.emberSat, y: u.emberY || 0 }); applyCosmos({ y: u.cosmosY || 0 }); }
+  function restore() { const u = C.ui(); rowPv = null; applyFont(u.font); dockSet(u.dock || 0); applyEmber({ hue: u.emberHue || 0, sat: u.emberSat === undefined ? 1 : u.emberSat, y: u.emberY || 0 }); applyCosmos({ y: u.cosmosY || 0 }); }
 
   // ───────────────────────── contador de FPS (Opciones) ─────────────────────────
   // El número lo pinta una ventana aparte (fps.html) y lo mide PresentMon (fps.js). Aquí solo se manejan los ajustes y las dos cosas que Windows exige una vez:
@@ -385,6 +396,7 @@ const Mej = (() => {
       add: async () => { const g = gsx(); if (!g) return []; const ids = await g.fontAdd().catch(() => []); if (ids.length) await loadUserFonts(); return ids; },
       del: async id => { const g = gsx(); if (!g) return false; const ok = await g.fontDel(id).catch(() => false); if (ok) await loadUserFonts(); return ok; } },
     dock: { apply: dockApply, set: dockSet, kick: dockKick, active: () => dk.act > 0, hover, reset: hoverReset, leave: hoverLeave },
+    rowOf,                                                       // % de altura extra de los iconos del estilo dado (layout() de app.js lo suma)
     ember: { apply: applyEmber },
     tab: { cards, preview, patch, label, restore },
     fpsMenu, screenMenu, buzzMenu,

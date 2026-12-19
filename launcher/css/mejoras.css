@@ -58,3 +58,24 @@ body[data-theme^=b-]:not([data-theme=b-ps5])[data-play=cta] #cta{margin-top:22px
 #mn p.sep::before{content:'';position:absolute;left:22px;right:22px;top:-7px;height:1px;background:#ffffff1f}
 #mn.dn p.sep{margin-top:8px}#mn.dn p.sep::before{top:-5px}
 #mn.dn2 p.sep{margin-top:6px}#mn.dn2 p.sep::before{top:-4px}
+
+/* ── logos de los iconos con marco / sin marco ──────────────────────────────────────────────────────────────────────────────────────────────
+   Apariencia → Logos (para todos: data-lf en <body>) y Opciones del programa → Logo del icono (el suyo: data-fr en el icono). «auto» = lo que haga el estilo.
+   SIN MARCO: fuera el fondo, el borde y la sombra de la tarjeta (el seleccionado se distingue por su tamaño y un brillo suave).
+   CON MARCO: solo hace falta en los estilos de iconos sin fondo (hoy «PS3 · Onda XMB»): se les pone una tarjeta. En los demás, «con marco» es lo de siempre. */
+:is(body[data-lf=off] .t[data-ic]:not([data-fr=on]),.t[data-ic][data-fr=off]){background:none!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+:is(body[data-lf=off] .t[data-ic]:not([data-fr=on]),.t[data-ic][data-fr=off]).s{filter:drop-shadow(0 0 calc(20*var(--u,1)) #ffffffb0)!important}
+:is(body[data-theme=b-ps3][data-lf=on] .t[data-ic]:not([data-fr=off]),body[data-theme=b-ps3] .t[data-ic][data-fr=on]){background:linear-gradient(150deg,color-mix(in srgb,var(--k) 72%,#fff 10%),color-mix(in srgb,var(--k) 38%,#05070f))!important;box-shadow:0 12px 30px #0008!important}
+:is(body[data-theme=b-ps3][data-lf=on] .t[data-ic]:not([data-fr=off]),body[data-theme=b-ps3] .t[data-ic][data-fr=on]).s{box-shadow:0 0 0 3px #fff,0 0 36px color-mix(in srgb,var(--k) 85%,transparent)!important;filter:none!important}
+
+/* candado de un programa con contraseña (esquina del icono) */
+.t .lk{display:none;position:absolute;right:calc(8*var(--u,1));top:calc(8*var(--u,1));width:calc(26*var(--u,1));height:calc(26*var(--u,1));border-radius:50%;background:#000a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='9' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center/62% no-repeat;pointer-events:none}
+.t[data-lk] .lk{display:block}
+
+/* altura de los iconos (--ry: Apariencia → Altura, en todos los estilos) y ampliación al pasar el ratón (--dkx: el seleccionado se desplaza y el nombre lo acompaña).
+   Se usa la propiedad «translate» (aparte de «transform»), que no pisa lo que ya llevan los estilos; #info NO se mueve (ahí dentro hay un #cta fijo que se colocaría mal). */
+#title,#sub,#tname{translate:var(--dkx,0px) var(--ry,0vh)}
+body:not(.pplay) #cta,body:not(.pplay) #acts{translate:var(--dkx,0px) var(--ry,0vh)}
+body.pplay #cta,body.pplay #acts{translate:var(--dkx,0px) 0}   /* en este modo la píldora se coloca midiendo el título, que ya lleva --ry */
+/* mientras la ampliación mueve los iconos (#row.dk, transición de .14 s), el nombre y el botón se mueven con la MISMA curva para ir siempre a la par */
+body:has(#row.dk) :is(#title,#sub,#tname,#cta,#acts){transition:translate .14s cubic-bezier(.2,.8,.2,1)}
