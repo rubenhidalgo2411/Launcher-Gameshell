@@ -68,9 +68,12 @@ const rmIcon = x => { // borra el logo subido, sea del formato de «actualizado�
   if (x && x.logo) try { fs.unlinkSync(path.join(LOGOS_B(), path.basename(x.logo))); } catch {}
 };
 
+// VRAM: mientras se juega la página se descarga; al volver se carga de nuevo, sin intro
+let suelto = false;
+function recargar() { if (!suelto || !win || win.isDestroyed()) return; suelto = false; win.loadFile(path.join(__dirname, 'index.html'), { query: { volver: '1' } }); }
 function home() {
   if (!win || win.isDestroyed()) return;
-  playing = false; log('volver al launcher'); try { FPS.gameEnded(); } catch {}
+  recargar(); playing = false; log('volver al launcher'); try { FPS.gameEnded(); } catch {}
   win.setAlwaysOnTop(true); win.restore(); win.show();
   if (!DEV) { // un juego puede dejar la ventana mal ajustada o sin repintar: se reajusta saliendo y volviendo a pantalla completa
     win.setFullScreen(false);
@@ -160,10 +163,11 @@ ipcMain.handle('launch', async (_, id, pw) => {
   const t = Date.now(), pl = Lanzar.plan(g.path, { hide: false });
   playing = true; log('abrir', g.name, g.path, '(' + pl.kind + ')');
   win.setAlwaysOnTop(false);
-  spawnPlan(pl, g.path, code => {
+  const juego = spawnPlan(pl, g.path, code => {
     const s = Math.round((Date.now() - t) / 1000); log('salió', g.name, 'código', code, s + 's');
     if (s > 15) home();                                    // si sale al instante es un lanzador intermedio: no robar el foco
   });
+  setTimeout(() => { if (playing && juego && juego.exitCode === null && win && !win.isDestroyed() && !win.isFocused()) { win.minimize(); suelto = true; win.loadURL('about:blank'); log('launcher descargado para liberar VRAM'); } }, 20000);
   try { FPS.gameStarted({ exe: pl.exe, name: g.name }); } catch (e) { log('FPS:', e.message); }   // exe vacío si es un script: el contador mide el juego que tenga el foco
 });
 // programas marcados con "Abrirlo solo": se abren ocultos al iniciar el launcher (si no están ya abiertos)
@@ -844,7 +848,7 @@ else app.whenReady().then(() => {
   });
   win.loadFile(path.join(__dirname, 'index.html'));
   win.once('ready-to-show', () => { win.show(); win.focus(); autostart(); });
-  win.on('focus', () => { playing = false; btStop(); });
+  win.on('focus', () => { recargar(); playing = false; btStop(); });
   win.webContents.on('render-process-gone', (_, d) => { log('se cayó la página:', d && d.reason); win.reload(); });
   app.on('child-process-gone', (_, d) => log('proceso de Electron caído:', d && d.type, d && d.reason));
   try { if (fs.statSync(LOG()).size > 2e5) fs.writeFileSync(LOG(), ''); } catch {}

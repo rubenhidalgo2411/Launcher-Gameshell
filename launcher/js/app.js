@@ -1464,11 +1464,12 @@ Mej.fonts.load().then(() => Mej.fonts.apply(UI.font)).catch(() => {});          
   setTimeout(() => uncover(true), 10000); // por si algo fallara: que la pantalla no se quede negra
   try {
     try { UI = { ...UI, ...(await api.ui()) }; } catch {}
-    if (UI.carousel && UI.carousel.boot && UI.carousel.items.length > 1) { await loadFondos(); try { await Look.boot(); } catch (e) { console.warn('carrusel:', e); } await loadSounds(true); }   // el carrusel elige el aspecto ANTES de la intro (con su sonido y su Precarga)
+    const volver = location.search.includes('volver'); // vuelta de un juego: sin intro, Precarga ni cambio de aspecto
+    if (!volver && UI.carousel && UI.carousel.boot && UI.carousel.items.length > 1) { await loadFondos(); try { await Look.boot(); } catch (e) { console.warn('carrusel:', e); } await loadSounds(true); }   // el carrusel elige el aspecto ANTES de la intro (con su sonido y su Precarga)
     else await Promise.all([loadFondos(), loadSounds(true)]); // solo se espera al sonido de la intro; los demás wav se decodifican detrás
     scale(); applyUI();
-    const hay = Intro.kinds.includes(UI.intro);
-    const pre = UI.psWait ? PSW.show() : null;         // la Precarga se pone ya, DEBAJO de la intro: al desvanecerse la intro sale ella, sin parpadeo del launcher
+    const hay = !volver && Intro.kinds.includes(UI.intro);
+    const pre = !volver && UI.psWait ? PSW.show() : null;         // la Precarga se pone ya, DEBAJO de la intro: al desvanecerse la intro sale ella, sin parpadeo del launcher
     const p = hay ? Intro.play(UI.intro, { name: UI.name, photo: photoUrl(), bphoto: photoUrlB(), snd: UI.introSndSrc, sce: UI.introText }) : Promise.resolve(); // se ve encima mientras la lista se carga debajo
     const lista = refresh();
     Promise.resolve(lista).then(() => { try { GSUpd.ready(); } catch {} }, () => {});   // si esto es una actualización a prueba, sale «Confirmar que deseo esta actualización» (si esta parte falla, no sale y el arranque seguro vuelve a la anterior)
